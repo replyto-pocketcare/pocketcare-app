@@ -56,11 +56,11 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Install Playwright browser
-        run: pnpm --filter @pocketcare/web test:e2e:install
+        run: pnpm --filter @sanvya/web test:e2e:install
       - name: Build web app
-        run: pnpm --filter @pocketcare/web build
+        run: pnpm --filter @sanvya/web build
       - name: Run e2e (smoke; full flows gated by E2E_FULL)
-        run: pnpm --filter @pocketcare/web test:e2e
+        run: pnpm --filter @sanvya/web test:e2e
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:

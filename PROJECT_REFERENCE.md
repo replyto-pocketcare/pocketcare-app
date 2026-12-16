@@ -44,7 +44,7 @@ docs/                     architecture/ features/ plans/ mobile/{TODO,STARTER_PR
 ```
 
 ## Client patterns (follow these, don't invent)
-- **Every hook goes above the first early return** (Rules of Hooks). Shells and gates that return early are where this bites: breaking it crashes with React #310 only once auth or route state changes. Nothing lints for it yet.
+- **Every hook goes above the first early return** (Rules of Hooks). Shells and gates that return early are where this bites: breaking it crashes with React #310 only once auth or route state changes. `pnpm lint` (root `eslint.config.mjs`) fails on it.
 - **Read** via `useQuery` (PowerSync react); **write** via `write.ts` helpers (`insertRow`/`updateRow`/`softDelete` — auto-fill id/user_id/timestamps). Transaction+items in ONE local write transaction.
 - `useSyncExternalStore` getSnapshot must return a **stable reference** (cache it; module-level constant for server snapshot) or React error #185.
 - Money display ONLY via `useMoneyFmt()` — it honors hide-amounts. Charts go through `chartMoney()`/`chartTooltip()`. (Three privacy leaks shipped by bypassing this; don't be the fourth.)
@@ -74,7 +74,7 @@ Three maintained apps: Android (Kotlin 2.x + Compose + Glance), iOS (Swift 6 + S
 - Mobile session logs → AUDIT_HISTORY.md "Mobile change log". Feature parity table lives in `docs/mobile/TODO.md`.
 
 ## Testing
-`pnpm test:core` — 317 tests, Node `node:test` + type-stripping (sandbox: `node --test --experimental-strip-types packages/core/*/src/*.test.ts`). Web: `pnpm --filter @sanvya/web typecheck`. Full strategy + ~100-case catalog: `docs/plans/full-test-plan.md`. Money/domain tests go in `packages/core` (the spec), never duplicated per app.
+`pnpm test:core` — 317 tests, Node `node:test` + type-stripping (sandbox: `node --test --experimental-strip-types packages/core/*/src/*.test.ts`). Web: `pnpm --filter @sanvya/web typecheck`. Lint: `pnpm lint`. Every package with a `typecheck` script needs its own `tsconfig.json`, or `tsc` prints help and exits 1. Full strategy + ~100-case catalog: `docs/plans/full-test-plan.md`. Money/domain tests go in `packages/core` (the spec), never duplicated per app.
 
 ## Docs maintenance (MANDATORY on feature changes — full rule in CLAUDE.md)
 Feature doc in `docs/features/`, Mermaid diagrams updated, indexes updated, **dated entry in `AUDIT_HISTORY.md`** (not here), regenerate PDF if architecture changed.
