@@ -24,6 +24,7 @@ import { installDiagnostics, setDiagnosticsRoute } from "../src/diagnostics/log"
 import { startErrorReporting } from "../src/diagnostics/report";
 import { listFailedWrites } from "../src/sync/deadletter";
 import { AddActionProvider, type AddAction } from "../src/ui/AddAction";
+import { useAddMenu } from "../src/ui/useAddMenu";
 import { BottomNavCustomizer } from "../src/ui/BottomNavCustomizer";
 import { useBottomNavIds, navItemsFor } from "../src/navPrefs";
 
@@ -221,8 +222,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [showBug, setShowBug] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [customizeOpen, setCustomizeOpen] = useState(false);
-  const [addOpen, setAddOpen] = useState(false);
-  const [addAnchor, setAddAnchor] = useState<DOMRect | null>(null);
   const [pageAction, setPageAction] = useState<AddAction | null>(null);
   const session = useSession();
   const authStatus = useAuthStatus();
@@ -234,6 +233,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navItems = navItemsFor(navIds);
 
   const setPageActionStable = useCallback((a: AddAction | null) => setPageAction(a), []);
+
+  // Lite/Pro, plus an active trial — matches /receipts/new and receipt-scan.
+  const canScan = entitlement.tier === "lite" || entitlement.tier === "pro" || entitlement.isTrial;
+  const action = pageAction ?? defaultAddAction(t, canScan);
+  // Every hook in this component must sit above the early returns below.
+  const { isOpen: addOpen, close: closeAddMenu, run: runAdd, runStable: runAddStable, menuStyle: addAnchorStyle } =
+    useAddMenu(action);
 
   // Full-screen routes with no app chrome.
   const bare = pathname === "/onboarding" || pathname === "/login" || pathname === "/join" || pathname.startsWith("/admin");
@@ -315,7 +321,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   // Close the "More" sheet / speed-dial automatically on navigation.
-  useEffect(() => { setMoreOpen(false); setAddOpen(false); }, [pathname]);
+  useEffect(() => { setMoreOpen(false); closeAddMenu(); }, [pathname, closeAddMenu]);
 
   // ⌘K / Ctrl-K jumps to search. The desktop top bar advertises this shortcut,
   // so it has to actually work — bound app-wide rather than to that bar, since
@@ -357,52 +363,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return <div style={{ minHeight: "100vh", display: "grid", placeItems: "center" }}><Spinner size={34} /></div>;
   }
 
-  // Lite/Pro, plus an active trial — matches /receipts/new and receipt-scan.
-  const canScan = entitlement.tier === "lite" || entitlement.tier === "pro" || entitlement.isTrial;
-  const action = pageAction ?? defaultAddAction(t, canScan);
   const menuItems = action.type === "menu" ? action.items : null;
-
-  const runAdd = (anchor?: HTMLElement | null) => {
-    if (action.type === "link") { router.push(action.href); return; }
-    if (action.type === "button") { action.onClick(); return; }
-    // Remember where it was fired from so the menu opens next to the button
-    // that opened it. Only the desktop header button passes an anchor: the
-    // bottom bar's "+" sits at the foot of the screen, where "below the
-    // trigger" is off-screen, so it keeps the CSS placement that floats the
-    // menu above the bar.
-    setAddAnchor(anchor ? anchor.getBoundingClientRect() : null);
-    setAddOpen((v) => !v);
-  };
-
-  // Pages call this through context, which must keep a stable identity or every
-  // consumer re-renders on each shell render. The ref keeps the latest closure
-  // (which changes whenever `action` does) behind an unchanging wrapper.
-  const runAddRef = useRef(runAdd);
-  runAddRef.current = runAdd;
-  const runAddStable = useCallback((anchor?: HTMLElement | null) => runAddRef.current(anchor), []);
-
-  // A fixed-position menu pinned to a rect would drift away from its button as
-  // soon as the page moved, so it closes instead of chasing it.
-  useEffect(() => {
-    if (!addOpen || !addAnchor) return;
-    const close = () => setAddOpen(false);
-    window.addEventListener("scroll", close, { passive: true });
-    window.addEventListener("resize", close);
-    return () => { window.removeEventListener("scroll", close); window.removeEventListener("resize", close); };
-  }, [addOpen, addAnchor]);
-
-  // Right-align the menu under its trigger, clamped so it can never hang off
-  // either edge of the viewport.
-  const MENU_W = 232;
-  const addAnchorStyle: React.CSSProperties | undefined = addAnchor
-    ? {
-        left: Math.round(Math.min(Math.max(12, addAnchor.right - MENU_W), window.innerWidth - MENU_W - 12)),
-        top: Math.round(addAnchor.bottom + 8),
-        bottom: "auto",
-        transform: "none",
-        minWidth: MENU_W,
-      }
-    : undefined;
 
   return (
     <>
@@ -590,11 +551,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             page (link or button) just fires immediately, no popover. */}
         {addOpen && menuItems && (
           <>
-            <div className="scrim-clear" onClick={() => setAddOpen(false)} />
+            <div className="scrim-clear" onClick={() => closeAddMenu()} />
             <div className="add-popover" role="menu" aria-label={action.label} style={addAnchorStyle}>
               {menuItems.map((item) =>
                 item.href ? (
-                  <Link key={item.key} href={item.href} className="add-popover-item" role="menuitem" onClick={() => setAddOpen(false)}>
+                  <Link key={item.key} href={item.href} className="add-popover-item" role="menuitem" onClick={() => closeAddMenu()}>
                     {item.icon} {item.label}
                     {item.locked && (
                       // A lock, not a tier name: the plans are Lite and Pro, and a badge
@@ -606,7 +567,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     )}
                   </Link>
                 ) : (
-                  <button key={item.key} type="button" className="add-popover-item" role="menuitem" onClick={() => { item.onClick?.(); setAddOpen(false); }}>
+                  <button key={item.key} type="button" className="add-popover-item" role="menuitem" onClick={() => { item.onClick?.(); closeAddMenu(); }}>
                     {item.icon} {item.label}
                   </button>
                 ),

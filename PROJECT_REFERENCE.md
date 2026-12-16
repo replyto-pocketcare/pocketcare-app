@@ -44,6 +44,7 @@ docs/                     architecture/ features/ plans/ mobile/{TODO,STARTER_PR
 ```
 
 ## Client patterns (follow these, don't invent)
+- **Every hook goes above the first early return** (Rules of Hooks). Shells and gates that return early are where this bites: breaking it crashes with React #310 only once auth or route state changes. Nothing lints for it yet.
 - **Read** via `useQuery` (PowerSync react); **write** via `write.ts` helpers (`insertRow`/`updateRow`/`softDelete` — auto-fill id/user_id/timestamps). Transaction+items in ONE local write transaction.
 - `useSyncExternalStore` getSnapshot must return a **stable reference** (cache it; module-level constant for server snapshot) or React error #185.
 - Money display ONLY via `useMoneyFmt()` — it honors hide-amounts. Charts go through `chartMoney()`/`chartTooltip()`. (Three privacy leaks shipped by bypassing this; don't be the fourth.)
