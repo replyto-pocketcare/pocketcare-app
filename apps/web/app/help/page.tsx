@@ -128,12 +128,12 @@ export default function HelpPage() {
             <span style={{ width: 30, height: 30, borderRadius: 9, background: s.color, color: "#fff", display: "grid", placeItems: "center", flexShrink: 0 }}><MaterialIcon name={s.icon} size={17} /></span>
             <h2 style={{ margin: 0, fontSize: 17 }}>{s.title}</h2>
           </div>
-          <div className="card row-stack" style={{ padding: 6, overflow: "hidden" }}>
+          <div className="row-stack">
             {s.items.map((it) => {
               const key = s.title + it.q;
               const isOpen = open.has(key) || !!q;
               return (
-                <div key={it.q} className={`row-tile${isOpen ? " is-open" : ""}`} style={{ padding: 0 }}>
+                <div key={it.q} className={`row-tile is-card${isOpen ? " is-open" : ""}`} style={{ padding: 0 }}>
                   <button onClick={() => toggle(key)} aria-expanded={isOpen} style={{ width: "100%", textAlign: "left", background: "transparent", border: "none", cursor: "pointer", padding: "11px 14px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, color: "var(--text)", fontSize: 14.5, fontWeight: 550 }}>
                     <span>{it.q}</span>
                     <MaterialIcon name="chevron_right" size={18} style={{ color: "var(--text-2)", flexShrink: 0, transition: "transform 0.15s", transform: isOpen ? "rotate(90deg)" : "none" }} />

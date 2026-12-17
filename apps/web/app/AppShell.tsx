@@ -97,13 +97,13 @@ function SyncProblemsBanner() {
   );
 }
 
-/** Notification bell, with unread badge. Lives in the in-flow utility row (or,
- *  on the dashboard, its own row under the header controls) — never fixed, so
- *  it can never overlap a page's own content, at any width. */
+/** In-page notification bell with unread badge, for widths without the top bar
+ *  (CSS hides it on desktop, where TopBar has its own). In normal flow, never
+ *  fixed, so it can't overlap a page's content. */
 export function NotifBell() {
   const unread = useUnreadCount();
   return (
-    <Link href="/notifications" aria-label={`Notifications${unread ? ` (${unread} unread)` : ""}`} className="press util-btn" style={{ position: "relative" }}>
+    <Link href="/notifications" aria-label={`Notifications${unread ? ` (${unread} unread)` : ""}`} className="press util-btn page-bell" style={{ position: "relative" }}>
       <BellIcon size={19} />
       {unread > 0 && (
         <span style={{
@@ -447,7 +447,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               own header controls at any width. Skipped on the dashboard,
               which has no back button and places its own bell lower down. */}
           {!isDashboard && (
-            <div className="util-row">
+            <div className={`util-row${showBack ? "" : " bell-only"}`}>
               {showBack ? (
                 <button onClick={() => router.back()} className="press util-btn util-back" aria-label={t("common.back", "Back")}>
                   <MaterialIcon name="arrow_back" size={18} />
