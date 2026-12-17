@@ -130,6 +130,10 @@ button { font-family: inherit; }
   padding: 11px 14px;
   transition: background 0.15s;
 }
+/* A tile sitting directly on the page (no wrapping card): the recessed surface
+   is too close to --bg to read, so it takes the card surface and edge. Keep it
+   above the hover/open rules so those still tint it. */
+.row-tile.is-card { background: var(--surface); border: 1px solid var(--border); }
 .row-tile.is-interactive { cursor: pointer; }
 .row-tile.is-interactive:hover { background: var(--accent-ghost); }
 .row-tile.is-open { background: var(--accent-ghost); }
@@ -596,10 +600,8 @@ body[data-fullbleed="true"] .shell-main { padding-left: 0 !important; padding-ri
   .bottom-nav { display: none !important; }
 
   /* The app reads as an inset "console window" floating on the desktop
-     surround, rather than a page that runs edge to edge. Deliberately NOT
-     `overflow: hidden` — that would create a scroll container and silently
-     break `position: sticky` on the top bar. Children that need clipping
-     (the sidebar) carry their own radius instead. */
+     surround, rather than a page that runs edge to edge. Children that need
+     clipping (the sidebar) carry their own radius. */
   body { background: var(--surface-2); }
   .shell {
     position: relative; margin: 16px; min-height: calc(100vh - 32px);
@@ -607,13 +609,17 @@ body[data-fullbleed="true"] .shell-main { padding-left: 0 !important; padding-ri
     border-radius: 26px; box-shadow: var(--shadow-lg);
   }
 
+  /* Deliberately not sticky: .shell-main is a scroll container (overflow-x), so
+     `sticky` never stuck there and only pushed this bar down over the page. */
   .top-bar {
-    position: sticky; top: 16px; z-index: 30;
     display: flex; align-items: center; justify-content: flex-end; gap: 16px;
     margin: -4px 0 18px; padding: 10px 0;
     background: var(--bg);
   }
   .top-actions { display: flex; align-items: center; gap: 8px; }
+  /* The top bar already carries the bell, so in-page bells stand down, and a
+     utility row with no Back button would be left empty. */
+  .util-btn.page-bell, .util-row.bell-only { display: none; }
   .top-icon {
     position: relative; width: 36px; height: 36px; border-radius: 999px;
     display: grid; place-items: center; cursor: pointer;

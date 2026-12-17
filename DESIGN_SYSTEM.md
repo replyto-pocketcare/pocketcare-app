@@ -37,6 +37,7 @@ Reference for the visual language (from `design rewamp/Split debt visualization 
 
 ## Components (`globals.css`)
 - `.card` — surface + `--border` + 24px radius + `--shadow`.
+- `.row-stack` > `.row-tile` — list rows (`--surface-2`) for use inside a panel. Directly on the page, add `.is-card` (surface + border) to each tile instead of wrapping the stack in a `.card`.
 - `.btn` — terracotta pill, white text, accent shadow, hover→`--accent-hover`, active scale 0.97. `.btn.ghost` = surface + strong border, no shadow.
 - `.chip` — pill; `[data-active="true"]` fills accent.
 - `.input` — 12px radius, accent-soft focus ring.
